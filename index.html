@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOM 註解器 - DOM Annotator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>🏷️ DOM 註解器</h1>
+            <p class="subtitle">輸入 CSS Selector + 備註，產生可注入頁面的 JS 程式碼</p>
+        </header>
+
+        <main class="app-main">
+            <!-- Left Panel: Input -->
+            <section class="panel panel-input">
+                <h2>📝 註解定義</h2>
+
+                <!-- URL Input -->
+                <div class="form-group">
+                    <label for="target-url">目標網頁 URL（選填，用於預覽）</label>
+                    <div class="input-row">
+                        <input type="url" id="target-url" placeholder="https://example.com" />
+                        <button id="btn-preview" class="btn btn-secondary" title="在 iframe 中預覽">
+                            👁️ 預覽
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Annotation Builder -->
+                <div class="form-group">
+                    <label>快速新增註解</label>
+                    <div class="annotation-builder">
+                        <input type="text" id="input-selector" placeholder="CSS Selector，例如：h1, .class, #id" />
+                        <input type="text" id="input-note" placeholder="備註文字" />
+                        <input type="color" id="input-color" value="#ff6b6b" title="選擇顏色" />
+                        <select id="input-position" title="顯示位置">
+                            <option value="top-right">右上</option>
+                            <option value="top-left">左上</option>
+                            <option value="bottom-right">右下</option>
+                            <option value="bottom-left">左下</option>
+                        </select>
+                        <button id="btn-add" class="btn btn-primary">＋ 新增</button>
+                    </div>
+                </div>
+
+                <!-- Annotation List (Visual) -->
+                <div class="form-group">
+                    <div class="label-row">
+                        <label>目前註解列表</label>
+                        <span class="annotation-count" id="annotation-count">0 項</span>
+                    </div>
+                    <div id="annotation-list" class="annotation-list">
+                        <div class="empty-state">尚未新增任何註解，請使用上方表單新增或直接編輯 JSON</div>
+                    </div>
+                </div>
+
+                <!-- JSON Editor -->
+                <div class="form-group">
+                    <div class="label-row">
+                        <label for="json-input">JSON 編輯器</label>
+                        <div class="btn-group-sm">
+                            <button id="btn-format" class="btn-sm" title="格式化 JSON">格式化</button>
+                            <button id="btn-import" class="btn-sm" title="匯入 JSON 檔案">匯入</button>
+                            <button id="btn-export" class="btn-sm" title="匯出 JSON 檔案">匯出</button>
+                            <button id="btn-load-example" class="btn-sm" title="載入範例">載入範例</button>
+                        </div>
+                    </div>
+                    <textarea id="json-input" rows="12" spellcheck="false" placeholder='[
+  {
+    "selector": "h1",
+    "note": "主標題"
+  },
+  {
+    "selector": ".important",
+    "note": "重要區塊",
+    "color": "#4ecdc4"
+  }
+]'></textarea>
+                    <div id="json-error" class="error-message" hidden></div>
+                    <input type="file" id="file-import" accept=".json" hidden />
+                </div>
+
+                <!-- Generate Button -->
+                <button id="btn-generate" class="btn btn-generate">
+                    ⚡ 產生 JS 程式碼
+                </button>
+            </section>
+
+            <!-- Right Panel: Output -->
+            <section class="panel panel-output">
+                <h2>📦 產生的 JavaScript</h2>
+
+                <!-- Generated Code -->
+                <div class="form-group">
+                    <div class="label-row">
+                        <label for="js-output">可直接貼到 Console 執行的程式碼</label>
+                        <div class="btn-group-sm">
+                            <button id="btn-copy" class="btn-sm btn-copy" title="複製到剪貼簿">📋 複製</button>
+                            <button id="btn-download-js" class="btn-sm" title="下載 JS 檔案">💾 下載</button>
+                            <button id="btn-bookmarklet" class="btn-sm" title="產生 Bookmarklet">🔖 Bookmarklet</button>
+                        </div>
+                    </div>
+                    <textarea id="js-output" rows="20" readonly spellcheck="false" placeholder="點擊「產生 JS 程式碼」按鈕來生成..."></textarea>
+                </div>
+
+                <!-- Usage Instructions -->
+                <div class="usage-instructions">
+                    <h3>💡 使用方式</h3>
+                    <ol>
+                        <li>開啟目標網頁</li>
+                        <li>按 <kbd>F12</kbd> 開啟開發者工具</li>
+                        <li>切換到 <strong>Console</strong> 分頁</li>
+                        <li>貼上產生的程式碼，按 <kbd>Enter</kbd></li>
+                        <li>移除註解：執行 <code>window.__removeAnnotations()</code></li>
+                    </ol>
+                </div>
+
+                <!-- Preview Area -->
+                <div class="form-group" id="preview-section" hidden>
+                    <div class="label-row">
+                        <label>🖥️ 頁面預覽</label>
+                        <button id="btn-close-preview" class="btn-sm">✕ 關閉預覽</button>
+                    </div>
+                    <div class="preview-container">
+                        <iframe id="preview-iframe" sandbox="allow-same-origin allow-scripts" title="頁面預覽"></iframe>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast" hidden></div>
+    </div>
+
+    <script src="js/generator.js"></script>
+    <script src="js/preview.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
